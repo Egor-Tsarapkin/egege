@@ -1,0 +1,32 @@
+name: EGEGE mobile dock release
+on:
+  push:
+    branches: [ops/egege-mobile-dock-release]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ssh-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SSH_KEY: ${{ secrets.EGEGE_CSS_RELEASE_KEY }}
+    steps:
+      - name: Verify the production host
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          ssh-keyscan -T 8 -t ed25519 152.228.117.186 > "$dir/known_hosts"
+          fingerprint=$(ssh-keygen -lf "$dir/known_hosts" | awk 'NR == 1 {print $2}')
+          test "$fingerprint" = 'SHA256:vT5VwD9ThNvu61IuabB50ZiTfpU/gbDt7pBqLxQye4Y'
+          curl -fsS --max-time 20 \
+            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/deploy/release-input/globals.css" \
+            -o "$dir/globals.css"
+          ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o IdentitiesOnly=yes -i "$dir/key" root@152.228.117.186 \
+            'deploy 6540c25f4699a9c1decf77089811532ae6f4c14ec83efbcc7587965a5f465fb2 60dd79e4f34cf56198d2ca67fc899795adc3699d68a5b57c661c83a55c5afa40' \
+            < "$dir/globals.css"
