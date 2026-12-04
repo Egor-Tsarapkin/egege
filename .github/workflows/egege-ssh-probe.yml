@@ -1,0 +1,29 @@
+name: EGEGE production SSH probe
+on:
+  push:
+    branches: [ops/egege-ssh-probe]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ssh-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      SSH_KEY: ${{ secrets.EGEGE_SSH_PROBE_KEY }}
+    steps:
+      - name: Verify the production host
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$dir/key"
+          ssh-keyscan -T 8 -t ed25519 152.228.117.186 > "$dir/known_hosts"
+          fingerprint=$(ssh-keygen -lf "$dir/known_hosts" | awk 'NR == 1 {print $2}')
+          test "$fingerprint" = 'SHA256:vT5VwD9ThNvu61IuabB50ZiTfpU/gbDt7pBqLxQye4Y'
+          host=$(ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o IdentitiesOnly=yes -i "$dir/key" root@152.228.117.186 hostname)
+          test "$host" = '189668.com'
+          printf 'Verified host: %s\n' "$host"
