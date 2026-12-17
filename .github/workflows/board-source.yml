@@ -1,0 +1,21 @@
+name: EGEGE board source check
+on:
+  push:
+    branches: [ops/egege-board-source-check-2052]
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify production board source hashes
+        env:
+          RELEASE_KEY: ${{ secrets.EGEGE_SSH_PROBE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          printf '%s\n' "$RELEASE_KEY" > "$RUNNER_TEMP/release-key"
+          trap 'rm -f "$RUNNER_TEMP/release-key"' EXIT
+          printf '%s\n' '152.228.117.186 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHnquppVJ7M59NCphsOFsIQ3hcwRKfI4ntrBIoxDNO5h' > "$RUNNER_TEMP/egege-host"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/egege-host" -i "$RUNNER_TEMP/release-key" root@152.228.117.186 \
+            "cd /opt/egege && sha256sum 'app/boards/board-surface.tsx' 'app/boards/board-shell.tsx' 'app/boards/board-stickers.tsx' 'lib/boards/client/renderer.ts' 'lib/boards/client/persistence.ts' 'lib/boards/operations.ts' 'lib/boards/stroke-codec.ts' 'app/api/boards/[boardId]/objects/route.ts' 'app/site-shell.tsx'"
