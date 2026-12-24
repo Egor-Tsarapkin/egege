@@ -1,7 +1,7 @@
-name: EGEGE survey 2.1.4 release
+name: EGEGE variants 2.1.5 release
 on:
   push:
-    branches: [ops/egege-survey-214]
+    branches: [ops/egege-variants-215]
 permissions: {}
 jobs:
   release:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Apply prepared release on VPS
         env:
-          RELEASE_KEY: ${{ secrets.EGEGE_SURVEY_214_KEY }}
+          RELEASE_KEY: ${{ secrets.EGEGE_VARIANTS_215_KEY }}
         run: |
           set -eu
           umask 077
