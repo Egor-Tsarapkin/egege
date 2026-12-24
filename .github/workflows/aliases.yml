@@ -1,7 +1,7 @@
-name: EGEGE variants 2.1.5 release
+name: EGEGE aliases 2.1.6 release
 on:
   push:
-    branches: [ops/egege-variants-215]
+    branches: [ops/egege-aliases-216]
 permissions: {}
 jobs:
   release:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Apply prepared release on VPS
         env:
-          RELEASE_KEY: ${{ secrets.EGEGE_VARIANTS_215_KEY }}
+          RELEASE_KEY: ${{ secrets.EGEGE_ALIASES_216_KEY }}
         run: |
           set -eu
           umask 077
