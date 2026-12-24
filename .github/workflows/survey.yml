@@ -1,7 +1,7 @@
-name: EGEGE preview 2.1.2 release
+name: EGEGE survey 2.1.4 release
 on:
   push:
-    branches: [ops/egege-preview-212]
+    branches: [ops/egege-survey-214]
 permissions: {}
 jobs:
   release:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Apply prepared release on VPS
         env:
-          RELEASE_KEY: ${{ secrets.EGEGE_PREVIEW_212_KEY }}
+          RELEASE_KEY: ${{ secrets.EGEGE_SURVEY_214_KEY }}
         run: |
           set -eu
           umask 077
